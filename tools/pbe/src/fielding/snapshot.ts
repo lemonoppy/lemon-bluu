@@ -8,6 +8,7 @@ import {
   delay,
   extractCareerFieldingStats,
   fetchPage,
+  getStatSeason,
   saveToTsv,
 } from './utils';
 
@@ -35,13 +36,6 @@ function getSeason(): number {
   }
 
   return CURRENT_SEASON + 1;
-}
-
-function getStatSeason(
-  row: PlayerData['careerFieldingStats'][number],
-): number | null {
-  const match = (row['Year/Team/League'] ?? '').match(/(\d{4})/);
-  return match ? Number.parseInt(match[1], 10) : null;
 }
 
 async function scrapeSeasonSnapshot(season: number): Promise<{

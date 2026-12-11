@@ -133,32 +133,28 @@ with the same columns as the complete store.
 ]
 ```
 
-TSV columns:
+TSV columns (match the `pbe_defense` table, minus its generated `id`):
 
-| Column           | Description                                  |
-| ---------------- | -------------------------------------------- |
-| Player Name      | Full player name                             |
-| Player URL       | Link to player page                          |
-| Season           | `lastActiveSeason`                           |
-| Year/Team/League | Season and team info                         |
-| POS              | Position played                              |
-| G                | Games                                        |
-| GS               | Games Started                                |
-| PO               | Put Outs                                     |
-| A                | Assists                                      |
-| DP               | Double Plays                                 |
-| TC               | Total Chances                                |
-| E                | Errors                                       |
-| PCT              | Fielding Percentage                          |
-| INN              | Innings Played                               |
-| RNG              | Range                                        |
-| ZR               | Zone Rating                                  |
-| aZR              | Adjusted ZR: ZR + positional adjustment (scaled to 108-game season) × G / 108 |
-| EFF              | Efficiency                                   |
-| PB               | Passed Balls (catchers only)                 |
-| RSTA             | Runners Stolen Against (catchers only)       |
-| RTO              | Runners Thrown Out (catchers only)           |
-| RTO%             | Runner Thrown Out Percentage (catchers only) |
+| Column                | Description                                                    |
+| --------------------- | -------------------------------------------------------------- |
+| player                | Full player name                                               |
+| url                   | Link to player page                                            |
+| position              | Position played                                                |
+| games                 | Games                                                          |
+| games_started         | Games started                                                  |
+| put_outs              | Put outs                                                       |
+| assists               | Assists                                                        |
+| double_plays          | Double plays                                                   |
+| total_chances         | Total chances                                                  |
+| errors                | Errors                                                         |
+| fielding_pct          | Fielding percentage                                            |
+| innings               | Innings played                                                 |
+| range                 | Range                                                          |
+| zone_rating           | Zone rating                                                    |
+| efficiency            | Efficiency                                                     |
+| adjusted_zone_rating  | ZR + positional adjustment (108-game season) × games / 108     |
+| season                | Season parsed from the row                                     |
+| team                  | Team name parsed from `Year/Team/League`                       |
 
 Notes:
 

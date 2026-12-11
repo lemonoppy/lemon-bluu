@@ -141,29 +141,37 @@ export function adjustedZr(stat: FieldingStatRow): string {
   return (zr + (adjustment * games) / SEASON_GAMES).toFixed(1);
 }
 
+export function getStatSeason(stat: FieldingStatRow): number | null {
+  const match = (stat['Year/Team/League'] ?? '').match(/(\d{4})/);
+  return match ? Number.parseInt(match[1], 10) : null;
+}
+
+function getStatTeam(stat: FieldingStatRow): string {
+  return (stat['Year/Team/League'] ?? '')
+    .split(' - ')[0]
+    .replace(/^\d{4}\s+/, '');
+}
+
+// Mirrors the pbe_defense table (minus its generated id).
 const TSV_HEADERS = [
-  'Player Name',
-  'Player URL',
-  'Season',
-  'Year/Team/League',
-  'POS',
-  'G',
-  'GS',
-  'PO',
-  'A',
-  'DP',
-  'TC',
-  'E',
-  'PCT',
-  'INN',
-  'RNG',
-  'ZR',
-  'aZR',
-  'EFF',
-  'PB',
-  'RSTA',
-  'RTO',
-  'RTO%',
+  'player',
+  'url',
+  'position',
+  'games',
+  'games_started',
+  'put_outs',
+  'assists',
+  'double_plays',
+  'total_chances',
+  'errors',
+  'fielding_pct',
+  'innings',
+  'range',
+  'zone_rating',
+  'efficiency',
+  'adjusted_zone_rating',
+  'season',
+  'team',
 ];
 
 export async function saveToTsv(
@@ -174,13 +182,10 @@ export async function saveToTsv(
     const rows: string[] = [TSV_HEADERS.join('\t')];
 
     for (const player of data) {
-      const season = player.scrapedFromYear ?? player.lastActiveSeason ?? '';
       for (const stat of player.careerFieldingStats) {
         const row = [
           player.name,
           player.url,
-          season,
-          stat['Year/Team/League'] ?? '',
           stat['POS'] ?? '',
           stat['G'] ?? '',
           stat['GS'] ?? '',
@@ -193,12 +198,13 @@ export async function saveToTsv(
           stat['INN'] ?? '',
           stat['RNG'] ?? '',
           (stat['ZR'] ?? '').replace(/\+/g, ''),
-          adjustedZr(stat),
           stat['EFF'] ?? '',
-          stat['PB'] ?? '',
-          stat['RSTA'] ?? '',
-          stat['RTO'] ?? '',
-          stat['RTO%'] ?? '',
+          adjustedZr(stat),
+          getStatSeason(stat) ??
+            player.scrapedFromYear ??
+            player.lastActiveSeason ??
+            '',
+          getStatTeam(stat),
         ];
         rows.push(row.join('\t'));
       }
