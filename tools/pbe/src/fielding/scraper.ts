@@ -16,7 +16,7 @@ import {
 
 // Configuration
 const BASE_URL = 'http://www.pbesim.com';
-const CURRENT_SEASON = 2079; // Update this each season
+const CURRENT_SEASON = 2080; // Update this each season
 const ACTIVITY_THRESHOLD_YEARS = 3; // Only re-scrape players active within this many years
 
 /**

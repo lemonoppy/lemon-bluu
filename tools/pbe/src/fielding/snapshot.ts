@@ -3,7 +3,7 @@ import path from 'path';
 import { dataDirectory } from '../shared/paths';
 
 import { extractPlayerLinks } from './scraper';
-import { PlayerData } from './types';
+import { PlayerData, PlayerLink } from './types';
 import {
   delay,
   extractCareerFieldingStats,
@@ -13,6 +13,11 @@ import {
 
 const BASE_URL = 'http://www.pbesim.com';
 const CURRENT_SEASON = 2080; // Last season in the complete store
+// Players can be promoted or demoted mid-season, so read both current rosters.
+const LEAGUE_IDS = [100, 101];
+// Fielding tables label the PBE "MLB" and the MiLPBE "R".
+const MAJOR_LEAGUE_SUFFIX = ' - MLB';
+const MINOR_LEAGUE_SUFFIX = ' - R';
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
@@ -39,28 +44,39 @@ function getStatSeason(
   return match ? Number.parseInt(match[1], 10) : null;
 }
 
-async function scrapeSeasonSnapshot(season: number): Promise<PlayerData[]> {
-  const players: PlayerData[] = [];
+async function scrapeSeasonSnapshot(season: number): Promise<{
+  major: PlayerData[];
+  minor: PlayerData[];
+}> {
+  const major: PlayerData[] = [];
+  const minor: PlayerData[] = [];
   let scannedCount = 0;
 
   for (const letter of LETTERS) {
     console.log(`\n=== Processing letter: ${letter.toUpperCase()} ===`);
 
-    const letterUrl = `${BASE_URL}/leagues/league_100_players_${letter}.html`;
-    const letterHtml = await fetchPage(letterUrl);
+    const playerLinks = new Map<string, PlayerLink>();
 
-    if (!letterHtml) {
-      console.log(`Skipping letter ${letter} - failed to fetch page`);
-      await delay(1000);
-      continue;
+    for (const leagueId of LEAGUE_IDS) {
+      const letterUrl = `${BASE_URL}/leagues/league_${leagueId}_players_${letter}.html`;
+      const letterHtml = await fetchPage(letterUrl);
+
+      if (!letterHtml) {
+        console.log(`Skipping ${letterUrl} - failed to fetch page`);
+        await delay(1000);
+        continue;
+      }
+
+      for (const player of extractPlayerLinks(letterHtml)) {
+        playerLinks.set(player.url, player);
+      }
     }
 
-    const playerLinks = extractPlayerLinks(letterHtml);
     console.log(
-      `Found ${playerLinks.length} players starting with ${letter.toUpperCase()}`,
+      `Found ${playerLinks.size} players starting with ${letter.toUpperCase()}`,
     );
 
-    for (const player of playerLinks) {
+    for (const player of playerLinks.values()) {
       scannedCount++;
       console.log(`  ${player.name}`);
 
@@ -75,16 +91,31 @@ async function scrapeSeasonSnapshot(season: number): Promise<PlayerData[]> {
         playerHtml,
         player.name,
       ).filter((stat) => getStatSeason(stat) === season);
+      const majorStats = seasonStats.filter((stat) =>
+        (stat['Year/Team/League'] ?? '').endsWith(MAJOR_LEAGUE_SUFFIX),
+      );
+      const minorStats = seasonStats.filter((stat) =>
+        (stat['Year/Team/League'] ?? '').endsWith(MINOR_LEAGUE_SUFFIX),
+      );
 
-      if (seasonStats.length > 0) {
-        players.push({
+      if (majorStats.length > 0 || minorStats.length > 0) {
+        const playerData = {
           name: player.name,
           url: player.url,
           lastActiveSeason: season,
           scrapedDate: new Date().toISOString(),
-          careerFieldingStats: seasonStats,
-        });
-        console.log(`    → ${seasonStats.length} fielding row(s) in ${season}`);
+        };
+
+        if (majorStats.length > 0) {
+          major.push({ ...playerData, careerFieldingStats: majorStats });
+        }
+        if (minorStats.length > 0) {
+          minor.push({ ...playerData, careerFieldingStats: minorStats });
+        }
+
+        console.log(
+          `    → ${majorStats.length} MLB / ${minorStats.length} MiLPBE row(s) in ${season}`,
+        );
       }
 
       await delay(1000);
@@ -96,12 +127,16 @@ async function scrapeSeasonSnapshot(season: number): Promise<PlayerData[]> {
   console.log(`\n=== Snapshot Summary ===`);
   console.log(`Season: ${season}`);
   console.log(`Players scanned: ${scannedCount}`);
-  console.log(`Players with fielding stats: ${players.length}`);
+  console.log(`Players with MLB rows: ${major.length}`);
+  console.log(`Players with MiLPBE rows: ${minor.length}`);
   console.log(
-    `Total fielding rows: ${players.reduce((sum, p) => sum + p.careerFieldingStats.length, 0)}`,
+    `MLB fielding rows: ${major.reduce((sum, p) => sum + p.careerFieldingStats.length, 0)}`,
+  );
+  console.log(
+    `MiLPBE fielding rows: ${minor.reduce((sum, p) => sum + p.careerFieldingStats.length, 0)}`,
   );
 
-  return players;
+  return { major, minor };
 }
 
 async function main() {
@@ -109,18 +144,22 @@ async function main() {
 
   console.log('Starting PBE current-season fielding snapshot...');
   console.log(`Season: ${season}`);
-  console.log(`Source: ${BASE_URL}/leagues/league_100_players_*.html\n`);
+  console.log(
+    `Source: ${LEAGUE_IDS.map((id) => `${BASE_URL}/leagues/league_${id}_players_*.html`).join(', ')}\n`,
+  );
 
   const startTime = Date.now();
+  const outputDirectory = dataDirectory('fielding');
 
   try {
-    const players = await scrapeSeasonSnapshot(season);
+    const { major, minor } = await scrapeSeasonSnapshot(season);
     await saveToTsv(
-      players,
-      path.join(
-        dataDirectory('fielding'),
-        `current_season_fielding_${season}.tsv`,
-      ),
+      major,
+      path.join(outputDirectory, `current_season_fielding_${season}.tsv`),
+    );
+    await saveToTsv(
+      minor,
+      path.join(outputDirectory, `current_season_fielding_${season}_minor.tsv`),
     );
 
     const elapsed = ((Date.now() - startTime) / 1000 / 60).toFixed(2);

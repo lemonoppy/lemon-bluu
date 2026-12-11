@@ -61,7 +61,7 @@ Discord bot for the ISFL sim league. Handles fantasy football, portal queries, s
 ### `tools/pbe`
 CLI tools for the PBE baseball sim league, in one package. Output goes to the gitignored `tools/pbe/data/` directory.
 
-- **Fielding** (`yarn pbe:scrape-all`, `yarn pbe:update-all`, `yarn pbe:snapshot`): career and current-season fielding stats for every position from pbesim.com.
+- **Fielding** (`yarn pbe:scrape-all`, `yarn pbe:update-all`, `yarn pbe:snapshot`): career fielding stats for every position from pbesim.com; the snapshot writes one TSV for the PBE and one for the MiLPBE.
 - **Portal** (`yarn pbe:portal 64`): every player drafted in a season from the Simflow portal, including their current bank balance.
 - **Forum** (`yarn pbe:forum "<thread-url>"`): unique usernames whose replies exceed 150 words or contain a link, with an optional Gemini AI-authorship review flag.
 

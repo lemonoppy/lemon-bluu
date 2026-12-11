@@ -27,7 +27,7 @@ From the monorepo root:
 ```bash
 yarn pbe:scrape-all              # Fielding: full all-players scrape (a–z)
 yarn pbe:update-all              # Fielding: re-scrape recently active players
-yarn pbe:snapshot [season]       # Fielding: current-season snapshot (TSV)
+yarn pbe:snapshot [season]       # Fielding: current-season PBE + MiLPBE snapshots
 yarn pbe:portal 66               # Portal: every player drafted in S66
 yarn pbe:forum "<thread-url>"    # Forum: qualifying usernames
 yarn pbe:forum "<thread-url>" --ai
@@ -83,18 +83,20 @@ yarn pbe:update-all   # Re-scrape players active within the last 3 years (30–6
 
 ### Current-season snapshot (`snapshot.ts`)
 
-Grabs an in-progress read of how the league is fielding **right now**. It walks
-the current league player list (`/leagues/league_100_players_*.html`, ~350
-active players) and keeps only fielding rows from the target season for all
-positions. It never reads or writes `all_players_fielding.{json,tsv}`.
+Grabs an in-progress read of how both leagues are fielding **right now**. It
+walks both current rosters (PBE `league_100` and MiLPBE `league_101`) because
+players can be promoted or demoted mid-season, then keeps the target-season
+fielding rows for all positions, split into major (`- MLB`) and minor (`- R`).
+It never reads or writes `all_players_fielding.{json,tsv}`.
 
 ```bash
 yarn pbe:snapshot        # Defaults to CURRENT_SEASON + 1 (e.g. 2080)
 yarn pbe:snapshot 2081   # Explicit season override
 ```
 
-**Output file:** `data/fielding/current_season_fielding_{season}.tsv` (same
-columns as the complete store)
+**Output files:** `data/fielding/current_season_fielding_{season}.tsv` (PBE)
+and `data/fielding/current_season_fielding_{season}_minor.tsv` (MiLPBE), both
+with the same columns as the complete store.
 
 ### Output format
 
@@ -151,6 +153,7 @@ TSV columns:
 | INN              | Innings Played                               |
 | RNG              | Range                                        |
 | ZR               | Zone Rating                                  |
+| aZR              | Adjusted ZR: ZR + positional adjustment (scaled to 108-game season) × G / 108 |
 | EFF              | Efficiency                                   |
 | PB               | Passed Balls (catchers only)                 |
 | RSTA             | Runners Stolen Against (catchers only)       |

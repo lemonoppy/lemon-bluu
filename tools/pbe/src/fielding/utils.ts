@@ -114,6 +114,33 @@ export async function saveToJson(
   }
 }
 
+// 162-game positional adjustments scaled to the PBE's 108-game season.
+const POSITIONAL_ADJUSTMENT: Record<string, number> = {
+  C: 8.3,
+  '1B': -8.3,
+  '2B': 1.7,
+  SS: 5,
+  '3B': 1.7,
+  LF: -5,
+  CF: 1.7,
+  RF: -5,
+  DH: -11.7,
+  P: 0,
+};
+
+const SEASON_GAMES = 108;
+
+/** ZR plus the position's adjustment, prorated over games played there. */
+export function adjustedZr(stat: FieldingStatRow): string {
+  const zr = Number.parseFloat((stat['ZR'] ?? '').replace(/\+/g, ''));
+  const games = Number.parseFloat(stat['G'] ?? '');
+  const adjustment = POSITIONAL_ADJUSTMENT[stat['POS'] ?? ''] ?? 0;
+
+  if (Number.isNaN(zr) || Number.isNaN(games)) return '';
+
+  return (zr + (adjustment * games) / SEASON_GAMES).toFixed(1);
+}
+
 const TSV_HEADERS = [
   'Player Name',
   'Player URL',
@@ -131,6 +158,7 @@ const TSV_HEADERS = [
   'INN',
   'RNG',
   'ZR',
+  'aZR',
   'EFF',
   'PB',
   'RSTA',
@@ -165,6 +193,7 @@ export async function saveToTsv(
           stat['INN'] ?? '',
           stat['RNG'] ?? '',
           (stat['ZR'] ?? '').replace(/\+/g, ''),
+          adjustedZr(stat),
           stat['EFF'] ?? '',
           stat['PB'] ?? '',
           stat['RSTA'] ?? '',

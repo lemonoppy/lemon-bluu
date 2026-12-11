@@ -43,7 +43,7 @@ yarn jest path/to/test.ts
 ```bash
 yarn pbe:scrape-all       # Fielding: full all-players scrape (alphabetical)
 yarn pbe:update-all       # Fielding: re-scrape recently active players only
-yarn pbe:snapshot [season] # Fielding: current-season snapshot (TSV only)
+yarn pbe:snapshot [season] # Fielding: current-season PBE + MiLPBE snapshots (TSV)
 yarn pbe:portal 64        # Portal: scrape every player drafted in S64
 yarn pbe:forum "https://forum.pbesim.com/showthread.php?tid=44287"
 yarn pbe:forum "<thread-url>" --ai  # Add Gemini AI-authorship review flags
@@ -112,7 +112,7 @@ All tools extend `@lemon-bluu/eslint-config/bot-flat.js` with `no-console: 'off'
   - `types.ts` — `PlayerLink`, `FieldingStatRow`, `PlayerData` interfaces
   - `utils.ts` — `fetchPage`, `delay`, `extractCareerFieldingStats(html, name)`, `saveToJson`, `saveToTsv`
   - `scraper.ts` — iterates alphabetical player pages (a–z), captures all positions, tracks `lastActiveSeason`, saves `data/fielding/all_players_fielding.{json,tsv}`; `--update` re-scrapes recently active players only
-  - `snapshot.ts` — walks the current league player list, keeps target-season fielding rows for all positions, saves `data/fielding/current_season_fielding_{season}.tsv` without touching the complete store
+  - `snapshot.ts` — walks both current rosters (PBE `league_100` + MiLPBE `league_101`), keeps target-season fielding rows for all positions, and saves `current_season_fielding_{season}.tsv` (`- MLB` rows) plus `_minor.tsv` (`- R` rows) without touching the complete store
 - `src/portal/` — Simflow draft classes
   - `browser.ts` — opens a logged-in portal session (`.chrome-profile/portal/`) and runs `fetch` inside the page
   - `scraper.ts` — accepts a season argument, pages through the player list AJAX endpoint with the `class` filter, maps pid/username/name/position/archetype/tpe/bankAccount/team, and saves `data/portal/drafted-players-s{season}.{json,tsv}`

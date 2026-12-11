@@ -9,7 +9,7 @@
     "portal:scrape": "ts-node src/portal/scraper.ts",
     "forum:scrape": "ts-node src/forum/index.ts",
     "build": "tsc",
-    "test": "node --test -r ts-node/register src/forum/parser.test.ts",
+    "test": "node --test -r ts-node/register src/forum/parser.test.ts src/fielding/utils.test.ts",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write src"
   },
