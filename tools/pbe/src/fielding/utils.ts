@@ -152,6 +152,14 @@ function getStatTeam(stat: FieldingStatRow): string {
     .replace(/^\d{4}\s+/, '');
 }
 
+/** Player lists show "Last, First"; outputs use "First Last". */
+function formatPlayerName(name: string): string {
+  const comma = name.indexOf(',');
+  return comma === -1
+    ? name
+    : `${name.slice(comma + 1).trim()} ${name.slice(0, comma).trim()}`;
+}
+
 // Mirrors the pbe_defense table (minus its generated id).
 const TSV_HEADERS = [
   'player',
@@ -184,7 +192,7 @@ export async function saveToTsv(
     for (const player of data) {
       for (const stat of player.careerFieldingStats) {
         const row = [
-          player.name,
+          formatPlayerName(player.name),
           player.url,
           stat['POS'] ?? '',
           stat['G'] ?? '',

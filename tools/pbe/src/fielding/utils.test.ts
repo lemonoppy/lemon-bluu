@@ -80,7 +80,7 @@ test('writes TSV rows in pbe_defense column order', async () => {
     'team',
   ]);
   assert.deepEqual(row.split('\t'), [
-    'Test, Player',
+    'Player Test',
     'http://example.com/player_1.html',
     'SS',
     '54',

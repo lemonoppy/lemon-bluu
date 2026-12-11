@@ -137,7 +137,7 @@ TSV columns (match the `pbe_defense` table, minus its generated `id`):
 
 | Column                | Description                                                    |
 | --------------------- | -------------------------------------------------------------- |
-| player                | Full player name                                               |
+| player                | Full player name, first name first (`Hana Streamsong`)         |
 | url                   | Link to player page                                            |
 | position              | Position played                                                |
 | games                 | Games                                                          |
